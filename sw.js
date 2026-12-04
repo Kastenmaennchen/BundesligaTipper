@@ -1,7 +1,7 @@
 /* Service Worker der Website: macht sie installierbar und zeigt die zuletzt geladenen Tipps auch offline.
    Seite, Skript und Daten: erst Netz, bei Ausfall der Zwischenspeicher. Schriften, Symbole, d3: aus dem Speicher. */
 'use strict';
-var VERSION = 'bt-d6c1234d20d2';
+var VERSION = 'bt-2bf3e7f79440';
 var GRUND = ['./', 'index.html', 'site.js', 'fonts.css', 'd3.min.js', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'apple-touch-icon.png', 'manifest.webmanifest', 'fonts/archivo-var-latin.woff2', 'fonts/archivo-var-latin-ext.woff2',
   'artikel.html',

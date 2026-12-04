@@ -20,10 +20,6 @@
   @media (prefers-color-scheme: dark) { html, body { background: #0f1218; } }
   body { padding-bottom: env(safe-area-inset-bottom, 0px); }
   .dash-skeleton { position: relative; color: transparent !important; }
-  .bt-install { display: flex; align-items: center; gap: 12px; background: var(--paper); color: var(--ink); border-left: 4px solid var(--red); padding: 8px 4px 8px 16px; font-size: 15px; line-height: 1.4; }
-  .bt-install p { margin: 0; flex: 1; }
-  .bt-install .bt-btn { min-height: 40px; padding: 0 16px; font-size: 15px; white-space: nowrap; }
-  .bt-install .x { appearance: none; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 22px; line-height: 1; min-width: 44px; min-height: 44px; cursor: pointer; }
   .dash-skeleton::after { content: ""; position: absolute; inset: 6px 0; border-radius: 2px; background: linear-gradient(90deg, rgba(128,128,128,.08), rgba(128,128,128,.16), rgba(128,128,128,.08)); }
 </style>
 <script src="d3.min.js"></script>
@@ -537,11 +533,6 @@
         </div>
       </div>
       <p class="bt-foot">Gefahr (xT) und Feldkontrolle sind Annäherungen an Expected Threat und Pitch Control: Echte Werte bräuchten jeden Pass bzw. die Positionen aller Spieler. Hier zählt jede Aktion mit Position (Freistoß, Ecke, Abseits) mit dem gelernten Wert ihrer Zone; die Feldkontrolle verbindet die mittlere Ballposition mit dem Ballbesitz.</p>
-
-      <div class="bt-card" id="xg-eingabe-box">
-        <div class="bt-card-h"><h2>FotMob-xG eintragen</h2><span class="bt-hint"><span data-draw="fm-n" data-source="modell" data-field="fotmob_spiele" data-row="0">—</span> Spiele · Gewicht <span data-draw="fm-w" data-source="modell" data-field="fotmob_gewicht" data-row="0">—</span> %</span></div>
-        <p class="bt-note">Die Eingabe der FotMob-Werte läuft über das <a class="bt-dashlink" href="https://claude.ai/artifact/YLA4cy9V5j19z1mjsMsvn1" target="_blank" rel="noopener">Claude-Dashboard</a> (Anmeldung nötig). Das Modell übernimmt sie im nächsten nächtlichen Lauf; diese Seite zeigt danach die neuen Prognosen.</p>
-      </div>
     </section>
 
     <!-- BILANZ -->
@@ -611,17 +602,6 @@
       <div class="bt-card" id="artikel-box">
         <div class="bt-card-h"><h2>Das Modell ausführlich</h2></div>
         <p class="bt-note">Wie das Modell rechnet, warum jede Einstellung so gewählt ist und was getestet und wieder verworfen wurde, erklärt ein Fachartikel mit Formeln, Abbildungen und einer Ergebnis-Tafel zum Ausprobieren: <a class="bt-dashlink" href="artikel.html">Das Modell hinter dem Bundesliga-Tipp</a></p>
-      </div>
-      <div class="bt-card" id="app-box">
-        <div class="bt-card-h"><h2>Als App installieren</h2></div>
-        <p class="bt-note" id="app-text">Leg den Bundesliga-Tipp als App auf den Home-Bildschirm oder den Computer: Er öffnet sich dann ohne Browserleiste wie eine eigene App, und die zuletzt geladenen Tipps sind auch ohne Internet da.</p>
-        <p class="bt-note" id="app-knopf" hidden><button class="bt-btn" type="button" data-app-install>App installieren</button></p>
-        <p class="bt-note" id="app-fertig" hidden>Du nutzt den Bundesliga-Tipp bereits als App.</p>
-        <dl class="bt-facts" id="app-wege">
-          <dt>iPhone, iPad</dt><dd>in Safari öffnen, Teilen-Symbol, „Zum Home-Bildschirm“</dd>
-          <dt>Android</dt><dd>in Chrome öffnen, Menü ⋮, „App installieren“ (oder „Zum Startbildschirm hinzufügen“)</dd>
-          <dt>Computer</dt><dd>in Chrome oder Edge öffnen, Installieren-Symbol rechts in der Adressleiste</dd>
-        </dl>
       </div>
       <p class="bt-foot">Daten: OpenLigaDB (Ergebnisse), ESPN (Statistik und Spielereignisse mit Position) und football-data.co.uk (Wettquoten). Dixon-Coles-Poisson-Modell, täglich gegen 23:40 Uhr neu berechnet.</p>
     </section>
