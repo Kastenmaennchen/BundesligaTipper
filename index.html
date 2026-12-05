@@ -451,7 +451,7 @@
             <tbody data-draw="meister"></tbody>
           </table>
         </div>
-        <p class="bt-note">Das Modell spielt jedes restliche Spiel mit seinen erwarteten Toren aus, 10.000-mal, und zählt, wo jedes Team am Ende steht. Die Teamstärke wird dabei je Durchlauf leicht gestreut, weil auch sie nur geschätzt ist. Im Rückblick auf die Saisons 2022/23 bis 2025/26 lagen die Chancen deutlich näher am Ausgang als eine Hochrechnung der Tabelle; einen Überraschungsmeister wie Leverkusen 2023/24 sah das Modell bis zur Winterpause aber nur bei 10 bis 25 %.</p>
+        <p class="bt-note">Das Modell spielt jedes restliche Spiel mit seinen erwarteten Toren aus, 10.000-mal, und zählt, wo jedes Team am Ende steht. Die Teamstärke lernt es dafür nur aus Toren, nicht aus xG, weil die Tabelle mit Toren entschieden wird; das machte die Platzverteilung im Test in allen vier Saisons realistischer. Je Durchlauf wird die Stärke leicht gestreut, weil auch sie nur geschätzt ist. Im Rückblick auf die Saisons 2022/23 bis 2025/26 lagen die Chancen deutlich näher am Ausgang als eine Hochrechnung der Tabelle; einen Überraschungsmeister wie Leverkusen 2023/24 sah das Modell bis zur Winterpause aber nur bei 10 bis 25 %.</p>
       </div>
       <div class="bt-card" id="abstieg">
         <div class="bt-card-h"><h2>Abstieg</h2><span class="bt-hint">aus denselben simulierten Restsaisons</span></div>
@@ -584,7 +584,7 @@
             <dt>Kalibrierung</dt><dd>Korrektur für knappe Ergebnisse zu <b class="num" data-draw="m-rho" data-source="modell" data-field="rho_gewicht" data-row="0">—</b> %, Unentschieden ×<span class="num" data-draw="m-df" data-source="modell" data-field="unentschieden_faktor" data-row="0">—</span>, Siegchancen geschärft mit Faktor <span class="num" data-draw="m-sch" data-source="modell" data-field="schaerfe" data-row="0">—</span>. So passen die Prozente im Test an 358 Spielen zur tatsächlichen Häufigkeit. Der Tipp richtet sich weiter nach den erwarteten Toren; je klarer der Favorit, desto deutlicher das getippte Ergebnis.</dd>
             <dt>Heimvorteil</dt><dd>Liga ×<span class="num" data-draw="m-heim" data-source="modell" data-field="heimvorteil" data-row="0">—</span>, je Team getrennt für Angriff und Abwehr aus den eigenen Heimspielen angepasst</dd>
             <dt>Training</dt><dd><span class="num" data-draw="m-spiele" data-source="modell" data-field="trainiert_spiele" data-row="0">—</span> Spiele seit 2021/22 (1. und 2. Liga), Halbwertszeit <span class="num" data-draw="m-hwz" data-source="modell" data-field="halbwertszeit_tage" data-row="0">—</span> Tage</dd>
-            <dt>Meisterschaft</dt><dd><span class="num" data-draw="m-sim2" data-source="modell" data-field="meister_simulationen" data-row="0">—</span> simulierte Restsaisons; Tabellenregeln: Punkte, Tordifferenz, erzielte Tore. Getestet an vier vergangenen Saisons zu je sieben Zeitpunkten.</dd>
+            <dt>Meisterschaft</dt><dd><span class="num" data-draw="m-sim2" data-source="modell" data-field="meister_simulationen" data-row="0">—</span> simulierte Restsaisons; Teamstärke dafür nur aus Toren gelernt; Tabellenregeln: Punkte, Tordifferenz, erzielte Tore. Getestet an vier vergangenen Saisons zu je acht Zeitpunkten.</dd>
             <dt>Backtest</dt><dd><span class="num" data-draw="m-bts" data-source="modell" data-field="backtest_spiele" data-row="0">—</span> Spiele, Tendenz <b class="num" data-draw="m-btt" data-source="modell" data-field="backtest_tendenz" data-row="0">—</b> % richtig</dd>
           </dl>
         </div>

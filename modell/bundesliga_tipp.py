@@ -1329,6 +1329,9 @@ def begrenze_tipps(preds: list[dict], max_gleich: int = MAX_GLEICHE_TIPPS) -> in
 
 MEISTER_SIMULATIONEN = 10000   # Durchläufe der Restsaison
 MEISTER_STREUUNG = 0.05         # Unsicherheit der Teamstärke je Durchlauf; im Test (4 Saisons) bester Kompromiss aus Log-Loss und Brier
+SIM_XG_ANTEIL = 0.0             # Saisonsimulation: Teamstärke nur aus Toren gelernt (die Tabelle wird mit Toren entschieden);
+                                # im Test (platz_test.py, 4 Saisons × 8 Zeitpunkte) realistischere Platzverteilung in allen
+                                # vier Saisons: RPS 0,0633 statt 0,0652, Abstieg-Brier 0,0408 statt 0,0453
 
 
 def simuliere_saison(model: "DixonColes", matches: list[Match], season: int, league: str = "bl1",
@@ -1762,7 +1765,10 @@ def export_dashboard(out: Path, season, day, rows, log, params, model, matches, 
     write("protokoll.json", prot)
 
     staerken = team_rows(model, feats, matches, season, now)
-    sim = simuliere_saison(model, matches, season)
+    sim_model = model
+    if SIM_XG_ANTEIL != model.wxg:
+        sim_model = DixonColes(model.xi, model.reg, SIM_XG_ANTEIL).fit(matches, now, feats)
+    sim = simuliere_saison(sim_model, matches, season)
     sim_by = {n: i for i, n in enumerate(sim["teams"])}
     for r in staerken:
         i = sim_by.get(r["team"])
@@ -1825,6 +1831,7 @@ def export_dashboard(out: Path, season, day, rows, log, params, model, matches, 
         "rho_gewicht": _pct(RHO_GEWICHT), "unentschieden_faktor": DRAW_FAKTOR, "schaerfe": SCHAERFE,
         "form_spiele": FORM_GAMES,
         "meister_simulationen": MEISTER_SIMULATIONEN, "meister_streuung": MEISTER_STREUUNG,
+        "sim_xg_anteil": round(100 * SIM_XG_ANTEIL),
         "quoten_anteil": round(100 * QUOTEN_ANTEIL), "quoten_spiele": len(getattr(model, "markt", {})),
         "duell_effekt_pct": round(100 * (math.exp(abs(getattr(model, "gamma_h2h", 0.0))) - 1), 1) if DUELLE else None,
         "ausfall_effekt_pct": round(100 * (math.exp(abs(getattr(model, "gamma_aus", 0.0)) * 0.25) - 1), 1) if AUSFAELLE else None,
