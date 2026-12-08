@@ -1295,28 +1295,37 @@ class DixonColes:
 # Lernen: Backtest & Hyperparameter-Tuning
 # --------------------------------------------------------------------------
 
-MAX_GLEICHE_TIPPS = 6   # pro Spieltag höchstens so oft dasselbe Tipp-Ergebnis
+MAX_GLEICHE_TIPPS = 6   # Regel der Tipprunde: pro Spieltag höchstens so oft dasselbe Ergebnis,
+                        # wobei 2:1 und 1:2 (allgemein x:y und y:x) als dasselbe Ergebnis zählen
 
 
-def begrenze_tipps(preds: list[dict], max_gleich: int = MAX_GLEICHE_TIPPS) -> int:
-    """Sorgt dafür, dass innerhalb eines Spieltags kein Tipp-Ergebnis öfter als max_gleich vorkommt.
-    Überzählige Spiele bekommen ihren nächstbesten Tipp derselben Tendenz – jeweils dort, wo der
-    Wechsel am wenigsten Wahrscheinlichkeit kostet. Gibt die Zahl der Änderungen zurück."""
+def tipp_schluessel(a: int, b: int) -> tuple:
+    """Ergebnis ohne Seite: 2:1 und 1:2 sind für die Begrenzung dasselbe."""
+    return (max(a, b), min(a, b))
+
+
+def begrenze_tipps(preds: list[dict], max_gleich: int = MAX_GLEICHE_TIPPS, fest=()) -> int:
+    """Sorgt dafür, dass innerhalb eines Spieltags kein Ergebnis öfter als max_gleich getippt wird
+    (2:1 und 1:2 zählen gemeinsam). `fest`: schon abgegebene Tipps desselben Spieltags (laufende oder
+    beendete Spiele), die mitzählen, aber nicht mehr geändert werden. Überzählige Spiele bekommen ihren
+    nächstbesten Tipp derselben Tendenz – jeweils dort, wo der Wechsel am wenigsten Wahrscheinlichkeit
+    kostet. Gibt die Zahl der Änderungen zurück."""
     changes = 0
     while True:
         count: dict[tuple, int] = {}
-        for p in preds:
-            count[tuple(p["tipp"])] = count.get(tuple(p["tipp"]), 0) + 1
+        for t in list(fest) + [p["tipp"] for p in preds]:
+            k = tipp_schluessel(*t)
+            count[k] = count.get(k, 0) + 1
         over = [k for k, c in count.items() if c > max_gleich]
         if not over:
             return changes
         best = None
         for p in preds:
-            if tuple(p["tipp"]) not in over:
+            if tipp_schluessel(*p["tipp"]) not in over:
                 continue
             cur = next((c[2] for c in p.get("tipp_kandidaten", []) if [c[0], c[1]] == p["tipp"]), None)
             for a, b, q in p.get("tipp_kandidaten", []):
-                if [a, b] != p["tipp"] and count.get((a, b), 0) < max_gleich:
+                if [a, b] != p["tipp"] and count.get(tipp_schluessel(a, b), 0) < max_gleich:
                     loss = (cur if cur is not None else q) - q
                     if best is None or loss < best[0]:
                         best = (loss, p, [a, b])
@@ -1972,7 +1981,23 @@ def main(argv=None):
     day_matches = sorted([m for m in cur if m.matchday == day], key=lambda m: m.kickoff)
     target = [m for m in day_matches if not m.finished] or day_matches
     rows = [(m, model.predict(m)) for m in target]
-    begrenze_tipps([p for _, p in rows])
+    log = _load("vorhersagen.json", {})
+    if args.import_protokoll:
+        log.update(import_protokoll(Path(args.import_protokoll)))
+    # schon angepfiffene Spiele des Spieltags: der vor Anpfiff gespeicherte Tipp gilt und zählt für die Begrenzung mit
+    fest = []
+    for m in day_matches:
+        e = log.get(str(m.id), {})
+        if m.kickoff <= now and e.get("tipp"):
+            fest.append(tuple(e["tipp"]))
+            for mm, p in rows:
+                if mm.id == m.id:
+                    p["tipp"] = list(e["tipp"])
+    offen = [p for mm, p in rows if mm.kickoff > now]
+    if offen:
+        begrenze_tipps(offen, fest=fest)
+    elif not fest:
+        begrenze_tipps([p for _, p in rows])
     # Vorschau: alle weiteren Spieltage nach aktuellem Stand (je Spieltag eigene Begrenzung gleicher Tipps)
     alle_rows = list(rows)
     for d in sorted({m.matchday for m in cur if not m.finished and m.matchday > day}):
@@ -1981,10 +2006,7 @@ def main(argv=None):
         begrenze_tipps([p for _, p in dr])
         alle_rows += dr
 
-    # Vorhersagen protokollieren (nur noch nicht gespielte Spiele, vor Anpfiff)
-    log = _load("vorhersagen.json", {})
-    if args.import_protokoll:
-        log.update(import_protokoll(Path(args.import_protokoll)))
+    # Vorhersagen protokollieren (nur noch nicht gespielte Spiele, vor Anpfiff); Protokoll ist oben geladen
     if args.rueckblick:
         for d in sorted({m.matchday for m in cur if m.finished}):
             dm = [m for m in cur if m.matchday == d and m.finished and str(m.id) not in log]
