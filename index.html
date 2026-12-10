@@ -340,28 +340,6 @@
   .bt-facts dt + dd, .bt-facts dt { padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
   @media (max-width: 480px) { .bt-facts { grid-template-columns: 1fr; gap: 2px; } .bt-facts dt { border-bottom: 0; padding-bottom: 0; } .bt-facts dd { margin-bottom: var(--s2); } }
 
-  /* FotMob-xG-Eingabe */
-  details.bt-card > summary { list-style: none; cursor: pointer; }
-  details.bt-card > summary::-webkit-details-marker { display: none; }
-  details.bt-card:not([open]) > summary { border-bottom: 0; }
-  details.bt-card > summary .bt-hint { display: inline-flex; align-items: center; gap: var(--s2); }
-  .bt-xg-row { display: grid; grid-template-columns: minmax(0,1fr) 76px 10px 76px minmax(0,1fr); gap: var(--s2); align-items: center; padding: var(--s2) var(--s4); border-top: 1px solid var(--rule); }
-  .bt-xg-row .h { text-align: right; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bt-xg-row .a { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bt-xg-row .sep { text-align: center; color: var(--ink-3); }
-  .bt-xg-row .est { grid-column: 1 / -1; text-align: center; color: var(--ink-3); font-size: 13px; }
-  .bt-input { width: 100%; min-height: 44px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink-3); border-radius: var(--r); font: inherit; font-size: 16px; font-weight: 700; text-align: center; transition: border-color var(--dur-fast) var(--ease); }
-  .bt-input::placeholder { color: var(--ink-3); }
-  .bt-input:hover { border-color: var(--ink); }
-  .bt-input:focus { border-color: var(--red); outline: none; box-shadow: 0 0 0 3px var(--red-soft); }
-  .bt-input.saved { border-color: var(--ok); background: var(--ok-soft); }
-  .bt-input[aria-invalid="true"] { border-color: var(--bad); }
-  .bt-xg-actions { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--rule); }
-  .bt-btn { appearance: none; border: 0; border-radius: var(--r); background: var(--red); color: var(--on-red); font: inherit; font-weight: 700; font-size: 16px; min-height: 44px; padding: 0 var(--s5); cursor: pointer; transition: background-color var(--dur-fast) var(--ease); }
-  .bt-btn:hover { background: var(--red-hover); }
-  .bt-btn:disabled { opacity: .6; cursor: progress; }
-  .bt-msg { margin: 0; font-size: 15px; }
-  .bt-msg.ok { color: var(--ok); } .bt-msg.err { color: var(--bad); }
   .bt-dashlink { color: var(--red); font-weight: 600; }
 
   @media (prefers-reduced-motion: reduce) { .bt * { transition: none !important; animation: none !important; } }
@@ -527,7 +505,7 @@
         <div class="bt-card-h"><h2>Letzter Spieltag</h2><span class="bt-hint">Daten: ESPN</span></div>
         <div class="bt-tw">
           <table class="bt-table" data-source="statistik" data-row-key="match_id">
-            <thead><tr><th data-field="heim" class="l">Heim</th><th data-field="tore_heim">Tore</th><th data-field="tore_gast">Tore</th><th data-field="gast" class="l">Gast</th><th data-field="xg_heim">xG H</th><th data-field="xg_gast">xG G</th><th data-field="xt_heim">xT H</th><th data-field="xt_gast">xT G</th><th data-field="feldkontrolle_heim">Feld H</th><th data-field="xg_fotmob_heim">FotMob H</th><th data-field="xg_fotmob_gast">FotMob G</th></tr></thead>
+            <thead><tr><th data-field="heim" class="l">Heim</th><th data-field="tore_heim">Tore</th><th data-field="tore_gast">Tore</th><th data-field="gast" class="l">Gast</th><th data-field="xg_heim">xG H</th><th data-field="xg_gast">xG G</th><th data-field="xt_heim">xT H</th><th data-field="xt_gast">xT G</th><th data-field="feldkontrolle_heim">Feld H</th></tr></thead>
             <tbody data-draw="tabelle-statistik"></tbody>
           </table>
         </div>
@@ -575,7 +553,6 @@
           <dl class="bt-facts">
             <dt>Teamstärke</dt><dd>aus Toren und xG gelernt, xG zählt zu <b class="num" data-draw="m-wxg" data-source="modell" data-field="xg_gewicht" data-row="0">—</b> %</dd>
             <dt>xG</dt><dd>eigenes Modell aus <span class="num" data-draw="m-shots" data-source="modell" data-field="raum_schuesse" data-row="0">—</span> Schüssen seit 2024/25: Entfernung, Winkel, Kopfball, Freistoß, Art der Vorlage (Flanke, Steilpass, Konter, Ecke, Standard, ohne Vorlage) und Ort laut Spielbericht. Je Spiel zur Hälfte mit einer Schätzung aus Schüssen und Schüssen aufs Tor gemischt, weil das im Test die Prognosen am besten hielt. Elfmeter <span class="num" data-draw="m-pen" data-source="modell" data-field="elfmeter_xg" data-row="0">—</span>.</dd>
-            <dt>FotMob-xG</dt><dd><span class="num" data-draw="m-fmn" data-source="modell" data-field="fotmob_spiele" data-row="0">—</span> Spiele eingetragen, zählen zu <b class="num" data-draw="m-fmw" data-source="modell" data-field="fotmob_gewicht" data-row="0">—</b> % (steigt von 20 auf 70 %)</dd>
             <dt>Ausfälle</dt><dd>Stammspieler (Startelf in mind. der Hälfte der letzten 10 Spiele, gewichtet nach Toren und Vorlagen), die vermutlich fehlen: Rot oder Gelbsperre im letzten Spiel oder nicht im letzten Kader. Fehlt ein Viertel dieser Stärke, verschiebt das die erwarteten Tore um <b class="num" data-draw="m-aus" data-source="modell" data-field="ausfall_effekt_pct" data-row="0">—</b> %. Verletzungsmeldungen vor dem Spiel kennt das Modell nicht.</dd>
             <dt>Wettquoten</dt><dd>Die erwarteten Tore sind zu <b class="num" data-draw="m-qa" data-source="modell" data-field="quoten_anteil" data-row="0">—</b> % aus den Wettquoten abgeleitet (Sieg/Unentschieden/Niederlage und, wenn vorhanden, über/unter 2,5 Tore), ohne Buchmacher-Marge. Quelle: Marktdurchschnitt von football-data.co.uk (ab Freitag vor dem Spieltag), sonst Bet365 oder DraftKings über ESPN. Im Test an 1.312 Spielen seit 2022/23 war jeder Anbieter genauer als das Modell allein, die Mischung aus beiden am genauesten. Aktuell für <span class="num" data-draw="m-qs" data-source="modell" data-field="quoten_spiele" data-row="0">—</span> Spiele.</dd>
             <dt>Direkte Duelle</dt><dd>werden bei jedem Spiel angezeigt, fließen aber nicht in die Prognose ein: Im Test an der Saison 2025/26 machten sie die Vorhersagen etwas schlechter, weil die aktuelle Teamstärke diese Information schon enthält.</dd>
@@ -795,10 +772,6 @@
   B.text('m-hwz', 'modell', 'halbwertszeit_tage', first);
   B.text('m-bts', 'modell', 'backtest_spiele', first);
   B.text('m-btt', 'modell', 'backtest_tendenz', first, pct1);
-  B.text('fm-n', 'modell', 'fotmob_spiele', first);
-  B.text('fm-w', 'modell', 'fotmob_gewicht', first, pct0);
-  B.text('m-fmn', 'modell', 'fotmob_spiele', first);
-  B.text('m-fmw', 'modell', 'fotmob_gewicht', first, pct0);
   B.text('m-sim', 'modell', 'meister_simulationen', first, (v) => B.nf0.format(Number(v)));
   B.text('m-sim2', 'modell', 'meister_simulationen', first, (v) => B.nf0.format(Number(v)));
   B.text('m-qa', 'modell', 'quoten_anteil', first, (v) => B.nf0.format(Number(v)));
@@ -1268,7 +1241,7 @@
     const B = window.bt;
     const d = dash.data('statistik');
     el.replaceChildren();
-    if (d.status === 'error') { B.errorRow(el, 11, 'Die Spielstatistik konnte nicht geladen werden.'); return; }
+    if (d.status === 'error') { B.errorRow(el, 9, 'Die Spielstatistik konnte nicht geladen werden.'); return; }
     if (d.status !== 'ok' || !d.data.length) return;
     const last = d.data.reduce((a, r) => (String(r.anpfiff) > String(a.anpfiff) ? r : a), d.data[0]);
     const rows = d.data.filter((r) => r.saison === last.saison && r.spieltag === last.spieltag).sort((a, b) => String(a.anpfiff).localeCompare(String(b.anpfiff)));
@@ -1279,8 +1252,7 @@
       tr.append(B.el('td', 'l team', r.heim), n(r.tore_heim, String), n(r.tore_gast, String), B.el('td', 'l team', r.gast),
         n(r.xg_heim, (v) => B.nf2.format(v)), n(r.xg_gast, (v) => B.nf2.format(v)),
         n(r.xt_heim, (v) => B.nf2.format(v)), n(r.xt_gast, (v) => B.nf2.format(v)),
-        n(r.feldkontrolle_heim, (v) => B.nf1.format(v) + ' %'),
-        n(r.xg_fotmob_heim, (v) => B.nf2.format(v)), n(r.xg_fotmob_gast, (v) => B.nf2.format(v)));
+        n(r.feldkontrolle_heim, (v) => B.nf1.format(v) + ' %'));
       el.append(tr);
     }
   });

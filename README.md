@@ -8,7 +8,7 @@ Prognosen, Tabelle und Analysen zur Fußball-Bundesliga: Gewinnwahrscheinlichkei
 
 ## Wie die Seite aktuell bleibt
 
-Jede Nacht gegen 23:40 Uhr rechnet ein geplanter Lauf das Modell neu (Ergebnisse von OpenLigaDB, Spielstatistik und Spielereignisse von ESPN, von Hand eingetragene FotMob-xG) und legt die neuen Daten in `data/` ab. Die Seite lädt nur diese JSON-Dateien; es gibt keinen Server und keine Anmeldung.
+Jede Nacht gegen 23:40 Uhr rechnet ein geplanter Lauf das Modell neu (Ergebnisse von OpenLigaDB, Spielstatistik und Spielereignisse von ESPN, Wettquoten von football-data.co.uk und ESPN) und legt die neuen Daten in `data/` ab. Die Seite lädt nur diese JSON-Dateien; es gibt keinen Server und keine Anmeldung.
 
 ## Inhalt
 

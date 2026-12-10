@@ -742,64 +742,11 @@ class Spatial:
         return {"xg": xg, "xt": xt, "territorium_heim": terr}
 
 
-# Von Hand eingetragene FotMob-xG: zählen anfangs wenig, mit mehr Einträgen mehr
-FOTMOB_MIN = 0.20      # Gewicht bei den ersten Einträgen
-FOTMOB_MAX = 0.70      # Höchstgewicht
-FOTMOB_FULL = 150      # ab so vielen eingetragenen Spielen gilt das Höchstgewicht
-
-
-def fotmob_weight(n: int) -> float:
-    if n <= 0:
-        return 0.0
-    return FOTMOB_MIN + (FOTMOB_MAX - FOTMOB_MIN) * min(1.0, n / FOTMOB_FULL)
-
-
-def _num(v):
-    if v is None or v == "":
-        return None
-    try:
-        x = float(str(v).replace(",", "."))
-    except ValueError:
-        return None
-    return x if 0 <= x <= 15 else None
-
-
-def load_fotmob(path: Path) -> dict[int, tuple[float, float]]:
-    """Liest eingetragene FotMob-xG. Akzeptiert eine JSON-Liste, {rows: [...]} oder einen
-    Ordner mit JSON-Dateien je Dokument (auch in der Form {id, data: {...}})."""
-    objs = []
-    files = sorted(path.rglob("*.json")) if path.is_dir() else [path]
-    for f in files:
-        d = json.loads(f.read_text("utf-8"))
-        if isinstance(d, dict) and "rows" in d:
-            d = d["rows"]
-        if isinstance(d, dict) and "documents" in d:
-            d = d["documents"]
-        objs += d if isinstance(d, list) else [d]
-    out = {}
-    for o in objs:
-        if not isinstance(o, dict):
-            continue
-        data = o.get("data") if isinstance(o.get("data"), dict) else o
-        mid = data.get("match_id", o.get("id", o.get("doc_id")))
-        try:
-            mid = int(mid)
-        except (TypeError, ValueError):
-            continue
-        h, a = _num(data.get("xg_heim")), _num(data.get("xg_gast"))
-        if h is not None and a is not None:
-            out[mid] = (h, a)
-    return out
-
-
 class Features:
-    def __init__(self, matches: list[Match], stats: dict, fotmob: dict | None = None):
+    def __init__(self, matches: list[Match], stats: dict):
         bl1 = sorted([m for m in matches if m.league == "bl1" and m.finished], key=lambda m: m.kickoff)
         sm = [(m, stats[str(m.id)]) for m in bl1 if str(m.id) in stats]
         self.n_stat_matches = len(sm)
-        known = {m.id for m in bl1}
-        self.fotmob = {k: v for k, v in (fotmob or {}).items() if k in known}
-        self.w_fotmob = fotmob_weight(len(self.fotmob))
 
         # xG-Schätzung: Tore ≈ a·(Schüsse aufs Tor ohne Elfmeter) + b·(übrige Schüsse) + 0,76·Elfmeter
         X, Y = [], []
@@ -847,9 +794,6 @@ class Features:
                 xh, xa = self.xg_of(h), self.xg_of(a)
                 self.xg_source[m.id] = "Schusszahlen"
                 xt_d, fk_h = None, None
-            if m.id in self.fotmob:
-                fh, fa = self.fotmob[m.id]
-                xh, xa = self.w_fotmob * fh + (1 - self.w_fotmob) * xh, self.w_fotmob * fa + (1 - self.w_fotmob) * xa
             self.xg[m.id] = (xh, xa)
             ppda_h = a["paesse"] / max(h["tacklings"] + h["ballgewinne"] + h["fouls"], 1)
             ppda_a = h["paesse"] / max(a["tacklings"] + a["ballgewinne"] + a["fouls"], 1)
@@ -859,8 +803,6 @@ class Features:
             self.hist.setdefault(m.away_id, []).append(
                 (m.kickoff, [xa - xh, a["schuesse"] - h["schuesse"], a["ballbesitz"] - 50, ppda_a,
                              None if xt_d is None else -xt_d, None if fk_h is None else 50 - fk_h]))
-        for mid, (fh, fa) in self.fotmob.items():
-            self.xg.setdefault(mid, (fh, fa))
         self.times = {t: [k for k, _ in v] for t, v in self.hist.items()}
 
         # Kader-Historie je Team (für Ausfälle von Schlüsselspielern)
@@ -1801,8 +1743,6 @@ def export_dashboard(out: Path, season, day, rows, log, params, model, matches, 
                 r[f"{k}_{name}"] = s[side][k]
         xg = feats.xg.get(m.id)
         r["xg_heim"], r["xg_gast"] = (round(xg[0], 2), round(xg[1], 2)) if xg else (None, None)
-        fm = feats.fotmob.get(m.id)
-        r["xg_fotmob_heim"], r["xg_fotmob_gast"] = fm if fm else (None, None)
         r["xg_quelle"] = feats.xg_source.get(m.id)
         mv = feats.match_spatial.get(m.id)
         r["xt_heim"], r["xt_gast"] = (round(mv["xt"]["h"], 3), round(mv["xt"]["a"], 3)) if mv else (None, None)
@@ -1844,10 +1784,6 @@ def export_dashboard(out: Path, season, day, rows, log, params, model, matches, 
         "quoten_anteil": round(100 * QUOTEN_ANTEIL), "quoten_spiele": len(getattr(model, "markt", {})),
         "duell_effekt_pct": round(100 * (math.exp(abs(getattr(model, "gamma_h2h", 0.0))) - 1), 1) if DUELLE else None,
         "ausfall_effekt_pct": round(100 * (math.exp(abs(getattr(model, "gamma_aus", 0.0)) * 0.25) - 1), 1) if AUSFAELLE else None,
-        "fotmob_spiele": len(feats.fotmob),
-        "fotmob_gewicht": _pct(feats.w_fotmob),
-        "fotmob_gewicht_start": _pct(FOTMOB_MIN), "fotmob_gewicht_max": _pct(FOTMOB_MAX),
-        "fotmob_voll_ab": FOTMOB_FULL,
         "halbwertszeit_tage": round(math.log(2) / params["xi"]),
         "backtest_spiele": bt.get("spiele"),
         "backtest_tendenz": _pct(bt["tendenz"]) if bt else None,
@@ -1907,8 +1843,6 @@ def main(argv=None):
                     help="gespielte Spieltage dieser Saison nachträglich (nur mit Daten vor Anpfiff) tippen")
     ap.add_argument("--import-protokoll", metavar="DATEI",
                     help="Vorhersage-Protokoll aus einer exportierten protokoll.json übernehmen")
-    ap.add_argument("--import-fotmob", metavar="DATEI_ODER_ORDNER",
-                    help="von Hand eingetragene FotMob-xG (aus dem Dashboard) verwenden")
     ap.add_argument("--site", metavar="ORDNER",
                     help="zusätzlich schlanke Daten für die Website nach ORDNER/data schreiben (braucht --export)")
     ap.add_argument("--import-ereignisse", metavar="DATEI",
@@ -1932,15 +1866,7 @@ def main(argv=None):
                 if e["lu"]:
                     imported[k]["lu"] = e["lu"]
     spielstat = load_stats(matches, now, args.offline, imported)
-    fotmob = {}
-    if args.import_fotmob:
-        fotmob = load_fotmob(Path(args.import_fotmob))
-        _save("fotmob_xg.json", {str(k): v for k, v in fotmob.items()})
-    else:
-        fotmob = {int(k): tuple(v) for k, v in _load("fotmob_xg.json", {}).items()}
-    feats = Features(matches, spielstat, fotmob)
-    if feats.fotmob:
-        print(f"  FotMob-xG für {len(feats.fotmob)} Spiele, Gewicht {feats.w_fotmob:.0%}")
+    feats = Features(matches, spielstat)
     print(f"  {feats.n_stat_matches} Spiele mit Statistik, davon {feats.n_spatial} mit genauen Positionen, "
           f"{len(feats.shot_events)} mit Schusspositionen ({feats.spatial.n_shots} Schüsse für das xG-Modell)")
 
