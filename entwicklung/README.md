@@ -117,6 +117,18 @@ Zählung ändern sich 68 von 1.312 Tipps, die Punkte je Spiel praktisch nicht (�
 über alle Spiele, besser in vier von fünf Saisons; in der laufenden Saison (117 Spiele) +0,0059 ± 0,0114, also im Rahmen des
 Zufalls. Tipp-Punkte +0,014 ± 0,018. Die Quoten bleiben drin; über den Anteil wird frühestens nach der Hinrunde neu entschieden.
 
+**Vier weitere Ideen (21. Dezember 2026), nichts übernommen.** Auswahl 2022/23–2024/25, Prüfung 2025/26–2026/27:
+
+| Idee | Skript | Auswahl | Prüfung |
+|---|---|---|---|
+| Prognosen über 80 % um 15 % zur Grundhäufigkeit ziehen | `lage_test.py` | −0,0015 ± 0,0020 | −0,0029 ± 0,0029 (Richtung stimmt, aber nicht größer als die Unsicherheit; am Saisonende erneut prüfen) |
+| mehr Markt zu Saisonbeginn (bis Spieltag 11: 100 %) | `lage_test.py` | −0,0036 ± 0,0019 | +0,0039 ± 0,0033 (schlechter) |
+| mehr Markt bei Aufsteigern (75 %) | `lage_test.py` | −0,0019 ± 0,0009 | −0,0004 ± 0,0012 |
+| Lauf kurz vor Anpfiff: echte Startelf + Schlussquoten | `spaet_test.py` | −0,0002 ± 0,0014 | −0,0015 ± 0,0020; Tipp-Punkte −0,05 ± 0,02 |
+
+Tipp-Regel für andere Punkteschemata (`punkteschema_test.py`): Bei 4/3/2 und 3/2/1 bringt ein eigens abgestimmter Tipp nichts
+(−0,003 bis −0,006 ± 0,012 bis 0,019 Punkte je Spiel); bei Schemata, die fast nur exakte Treffer belohnen, +0,02 bis +0,03 ± 0,02.
+
 ## Dateien
 
 - `bundesliga_tipp.py`: das Programm
