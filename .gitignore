@@ -1,2 +1,10 @@
 modell/daten/
 __pycache__/
+entwicklung/daten/*
+!entwicklung/daten/artikel_zahlen.json
+!entwicklung/daten/artikel_beispiel.json
+!entwicklung/daten/espn_bl_namen.txt
+entwicklung/export/
+entwicklung/node_modules/
+entwicklung/package*.json
+entwicklung/vorhersage.html
