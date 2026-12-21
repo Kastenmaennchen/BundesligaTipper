@@ -143,6 +143,7 @@
   /* Kennzahlen als kompakte linierte Leiste: Bezeichnung, Zahl, Zusatz in einer Zeile */
   .bt-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper); border-top: 2px solid var(--rule-strong); border-bottom: 1px solid var(--rule); }
   .bt-kpis.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bt-kpis.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .bt-kpi { padding: var(--s2) var(--s4); display: grid; grid-template-columns: auto auto; grid-template-areas: "k v" "s s"; justify-content: start; align-items: baseline; gap: 0 var(--s2); min-width: 0; }
   .bt-kpi + .bt-kpi { border-left: 1px solid var(--rule); }
   .bt-kpi .k { grid-area: k; color: var(--ink-2); font-size: 15px; font-weight: 600; }
@@ -152,7 +153,7 @@
   .bt-kpi .s { grid-area: s; color: var(--ink-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bt-kpi .s b { color: var(--ink); font-weight: 700; }
   @media (max-width: 759px) {
-    .bt-kpis, .bt-kpis.three { grid-template-columns: 1fr; }
+    .bt-kpis, .bt-kpis.three, .bt-kpis.five { grid-template-columns: 1fr; }
     .bt-kpi { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "k s v"; padding: 5px var(--s4); }
     .bt-kpi + .bt-kpi { border-left: 0; border-top: 1px solid var(--rule); }
     .bt-kpi .s { text-align: right; }
@@ -162,13 +163,15 @@
     .bt-card-h h2, .bt-card-h h3 { font-size: 21px; }
     #spielliste .bt-card-h .bt-hint { display: none; }
     .bt-day { padding: 6px var(--s4); }
-    #letzte-spiele th[data-field="art"], #letzte-spiele td:nth-child(6) { display: none; }
+    #letzte-spiele th[data-field="art"], #letzte-spiele td:nth-child(7) { display: none; }
     .bt-table, .bt-table td.team { font-size: 13px; }
     .bt-table th, .bt-table td { padding-left: 5px; padding-right: 5px; }
     .bt-table th:first-child, .bt-table td:first-child { padding-left: var(--s3); }
     .bt-table th:last-child, .bt-table td:last-child { padding-right: var(--s3); }
     #letzte-spiele .bt-table th:nth-last-child(2), #letzte-spiele .bt-table td:nth-last-child(2) { padding-right: var(--s3); }
     #letzte-spiele .bt-table th:first-child, #letzte-spiele .bt-table td:first-child { display: none; }
+    #letzte-spiele .bt-table th, #letzte-spiele .bt-table td { padding-inline: 5px; }
+    #letzte-spiele .bt-table td.team, #letzte-spiele .bt-table th { white-space: normal; }
     #letzte-spiele .bt-table th:nth-child(2), #letzte-spiele .bt-table td:nth-child(2) { padding-left: var(--s3); }
     #spielliste .bt-card-h { flex-wrap: nowrap; align-items: center; }
     .bt-daypick .bt-select-sm { max-width: 200px; }
@@ -515,9 +518,10 @@
 
     <!-- BILANZ -->
     <section class="bt-panel" id="bilanz" role="tabpanel" aria-labelledby="tab-bilanz" hidden>
-      <div class="bt-kpis">
-        <div class="bt-kpi hl"><span class="k">Tendenz richtig</span><span class="v"><span data-draw="q-tendenz" data-source="bilanz" data-field="tendenz" data-where="gruppe=gesamt">—</span><small>%</small></span><span class="s">von <span data-draw="q-spiele" data-source="bilanz" data-field="spiele" data-where="gruppe=gesamt">—</span> Spielen · Raten 33 %</span></div>
+      <div class="bt-kpis five">
+        <div class="bt-kpi hl"><span class="k">Tendenz richtig</span><span class="v"><span data-draw="q-tendenz" data-source="bilanz" data-field="tendenz" data-where="gruppe=gesamt">—</span><small>%</small></span><span class="s"><span data-draw="q-spiele" data-source="bilanz" data-field="spiele" data-where="gruppe=gesamt">—</span> Spiele · Raten 33 %</span></div>
         <div class="bt-kpi"><span class="k">Tipp exakt</span><span class="v"><span data-draw="q-tipp" data-source="bilanz" data-field="tipp_exakt" data-where="gruppe=gesamt">—</span><small>%</small></span><span class="s">genaues Endergebnis</span></div>
+        <div class="bt-kpi"><span class="k">Log-Loss</span><span class="v" data-draw="q-ll" data-source="bilanz" data-field="logloss" data-where="gruppe=gesamt">—</span><span class="s">live <span data-draw="q-ll-live" data-source="bilanz" data-field="logloss" data-where="gruppe=live">—</span> · Raten 1,10</span></div>
         <div class="bt-kpi"><span class="k">Live getippt</span><span class="v" data-draw="q-live" data-source="bilanz" data-field="spiele" data-where="gruppe=live">—</span><span class="s">Tendenz: <span data-draw="q-live-t" data-source="bilanz" data-field="tendenz" data-where="gruppe=live">—</span> %</span></div>
         <div class="bt-kpi"><span class="k">Backtest</span><span class="v"><span data-draw="q-bt" data-source="modell" data-field="backtest_tendenz" data-row="0">—</span><small>%</small></span><span class="s">letzte 30 Spieltage</span></div>
       </div>
@@ -533,14 +537,21 @@
           </div>
           <div class="bt-tw">
             <table class="bt-table" data-source="protokoll" data-row-key="match_id">
-              <thead><tr><th data-field="spieltag">ST</th><th data-field="spiel" class="l">Spiel</th><th data-field="tipp">Tipp</th><th data-field="ergebnis">Erg.</th><th class="l">Tendenz</th><th data-field="art" class="l">Art</th></tr></thead>
+              <thead><tr><th data-field="spieltag">ST</th><th data-field="spiel" class="l">Spiel</th><th data-field="tipp">Tipp</th><th data-field="ergebnis">Erg.</th><th class="l">Tendenz</th><th>Log-Loss</th><th data-field="art" class="l">Art</th></tr></thead>
               <tbody data-draw="tabelle-letzte"></tbody>
             </table>
           </div>
         </div>
+        <div class="bt-grid">
         <div class="bt-card" id="je-spieltag">
           <div class="bt-card-h"><h2>Treffer je Spieltag</h2><span class="bt-hint">Tendenz richtig in %; rote Linie = Raten 33 %</span></div>
           <div class="bt-chart" data-draw="chart-spieltag" data-source="je_spieltag"></div>
+        </div>
+        <div class="bt-card" id="logloss">
+          <div class="bt-card-h"><h2>Log-Loss je Spieltag</h2><span class="bt-hint">Punkte: Spieltag; Linie: Saison bis dahin</span></div>
+          <div class="bt-chart" data-draw="chart-logloss" data-source="je_spieltag"></div>
+          <p class="bt-note">Der Log-Loss misst, wie gut die Prozente waren; kleiner ist besser. Je weniger Prozent das Modell dem tatsächlichen Ausgang gegeben hat, desto höher der Wert: 70 % ergeben 0,36, 20 % ergeben 1,61. Wer immer 33 % rät, liegt bei 1,10 (rote Linie).</p>
+        </div>
         </div>
       </div>
     </section>
@@ -608,20 +619,32 @@
   dash.calc('bilanz', {
     inputs: ['protokoll'],
     title: 'Trefferquoten',
-    description: 'Anteil richtiger Tendenzen und exakter Ergebnisse unter allen ausgewerteten Tipps, gesamt und getrennt nach live und Rückblick.',
+    description: 'Anteil richtiger Tendenzen und exakter Ergebnisse sowie mittlerer Log-Loss (−ln der Wahrscheinlichkeit des tatsächlichen Ausgangs) unter allen ausgewerteten Tipps, gesamt und getrennt nach live und Rückblick.',
     fn: (protokoll) => {
+      const ll = (r) => {
+        const [h, g] = String(r.ergebnis).split(':').map(Number);
+        const p = Number(h > g ? r.p_heim : h < g ? r.p_gast : r.p_remis);
+        return -Math.log(Math.max(p, 0.1) / 100);
+      };
       const ev = protokoll.filter((r) => Number(r.ausgewertet) === 1);
       const pct = (rows, f) => rows.length ? Math.round(1000 * rows.reduce((s, r) => s + Number(r[f]), 0) / rows.length) / 10 : null;
-      const grp = (gruppe, rows) => ({gruppe, spiele: rows.length, tendenz: pct(rows, 'tendenz_richtig'), exakt: pct(rows, 'exakt'), tipp_exakt: pct(rows, 'tipp_exakt')});
+      const grp = (gruppe, rows) => ({gruppe, spiele: rows.length, tendenz: pct(rows, 'tendenz_richtig'), exakt: pct(rows, 'exakt'), tipp_exakt: pct(rows, 'tipp_exakt'),
+        logloss: rows.length ? rows.reduce((s, r) => s + ll(r), 0) / rows.length : null});
       return [grp('gesamt', ev), grp('live', ev.filter((r) => r.art === 'live')), grp('rückblick', ev.filter((r) => r.art !== 'live'))];
     },
   });
 
   dash.calc('je_spieltag', {
     inputs: ['protokoll'],
-    title: 'Tendenz je Spieltag',
-    description: 'Anteil richtiger Tendenzen je Spieltag der laufenden Saison (1. Bundesliga).',
+    title: 'Tendenz und Log-Loss je Spieltag',
+    description: 'Anteil richtiger Tendenzen und mittlerer Log-Loss je Spieltag der laufenden Saison (1. Bundesliga), dazu der Log-Loss aller Spiele bis einschließlich dieses Spieltags.',
     fn: (protokoll) => {
+      const ll = (r) => {
+        const [h, g] = String(r.ergebnis).split(':').map(Number);
+        const p = Number(h > g ? r.p_heim : h < g ? r.p_gast : r.p_remis);
+        return -Math.log(Math.max(p, 0.1) / 100);
+      };
+      let summe = 0, anzahl = 0;
       const by = new Map();
       for (const r of protokoll) {
         if (Number(r.ausgewertet) !== 1 || r.liga !== 'bl1') continue;
@@ -629,10 +652,15 @@
         if (!by.has(k)) by.set(k, []);
         by.get(k).push(r);
       }
-      return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([spieltag, rows]) => ({
-        spieltag, spiele: rows.length,
-        tendenz: Math.round(1000 * rows.reduce((s, r) => s + Number(r.tendenz_richtig), 0) / rows.length) / 10,
-      }));
+      return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([spieltag, rows]) => {
+        const l = rows.reduce((s, r) => s + ll(r), 0);
+        summe += l; anzahl += rows.length;
+        return {
+          spieltag, spiele: rows.length,
+          tendenz: Math.round(1000 * rows.reduce((s, r) => s + Number(r.tendenz_richtig), 0) / rows.length) / 10,
+          logloss: l / rows.length, logloss_saison: summe / anzahl,
+        };
+      });
     },
   });
 
@@ -756,6 +784,8 @@
   B.text('q-tendenz', 'bilanz', 'tendenz', grp('gesamt'), pct1);
   B.text('q-spiele', 'bilanz', 'spiele', grp('gesamt'));
   B.text('q-tipp', 'bilanz', 'tipp_exakt', grp('gesamt'), pct1);
+  B.text('q-ll', 'bilanz', 'logloss', grp('gesamt'), (v) => B.nf2.format(Number(v)));
+  B.text('q-ll-live', 'bilanz', 'logloss', grp('live'), (v) => B.nf2.format(Number(v)));
   B.text('q-live', 'bilanz', 'spiele', grp('live'));
   B.text('q-live-t', 'bilanz', 'tendenz', grp('live'), pct1);
   B.text('m-wxg', 'modell', 'xg_gewicht', first, pct0);
@@ -1285,24 +1315,62 @@
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(RATEN)).attr('y2', y(RATEN)).style('stroke', 'var(--red)').style('stroke-dasharray', '3 4');
   });
 
+  // Bilanz: Log-Loss je Spieltag (Punkte) und Saisonwert bis dahin (Linie)
+  dash.draw('chart-logloss', (el) => {
+    const B = window.bt;
+    const d = dash.data('je_spieltag');
+    el.replaceChildren();
+    if (d.status === 'error') { el.append(B.el('p', 'bt-empty', 'Der Log-Loss konnte nicht geladen werden.')); return; }
+    if (d.status !== 'ok') { el.classList.toggle('dash-skeleton', d.status === 'loading'); return; }
+    el.classList.remove('dash-skeleton');
+    if (!d.data.length) { el.append(B.el('p', 'bt-empty', 'Noch keine ausgewerteten Spiele.')); return; }
+    const RATEN = Math.log(3);
+    const W = Math.max(260, el.clientWidth - 40), H = 210, m = {t: 14, r: 44, b: 24, l: 34};
+    const x = d3.scalePoint().domain(d.data.map((r) => r.spieltag)).range([m.l, W - m.r]).padding(0.5);
+    const alle = d.data.map((r) => r.logloss);
+    const y = d3.scaleLinear().domain([Math.min(0.6, Math.floor(5 * Math.min(...alle)) / 5), Math.max(1.2, Math.ceil(5 * Math.max(...alle)) / 5)]).range([H - m.b, m.t]);
+    const ticks = y.ticks(4);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Log-Loss je Spieltag und für die Saison bis dahin; kleiner ist besser');
+    svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', (v) => y(v)).attr('y2', (v) => y(v)).style('stroke', 'var(--rule)');
+    svg.append('g').selectAll('text').data(ticks).join('text').attr('x', m.l - 6).attr('y', (v) => y(v) + 4).attr('text-anchor', 'end').text((v) => B.nf1.format(v));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(RATEN)).attr('y2', y(RATEN)).style('stroke', 'var(--red)').style('stroke-dasharray', '3 4');
+    svg.append('path').datum(d.data).attr('d', d3.line().x((r) => x(r.spieltag)).y((r) => y(r.logloss_saison))).style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', '2.5');
+    const tip = B.tip(el);
+    svg.append('g').selectAll('circle').data(d.data).join('circle')
+      .attr('cx', (r) => x(r.spieltag)).attr('cy', (r) => y(r.logloss)).attr('r', 4.5)
+      .style('fill', 'var(--raster)').style('stroke', 'var(--paper)').style('stroke-width', '1.5')
+      .attr('data-source', 'je_spieltag').attr('data-field', 'logloss').attr('data-where', (r) => 'spieltag=' + r.spieltag);
+    const last = d.data[d.data.length - 1];
+    svg.append('text').attr('x', W - m.r + 6).attr('y', y(last.logloss_saison) + 4).style('fill', 'var(--ink)').style('font-weight', '700').text(B.nf2.format(last.logloss_saison));
+    const jede = Math.ceil(d.data.length / Math.max(1, Math.floor((W - m.l - m.r) / 20)));
+    svg.append('g').selectAll('text').data(d.data.filter((r, i) => i % jede === 0)).join('text').attr('x', (r) => x(r.spieltag)).attr('y', H - 6).attr('text-anchor', 'middle').text((r) => r.spieltag);
+    svg.append('g').selectAll('rect').data(d.data).join('rect')
+      .attr('x', (r) => x(r.spieltag) - x.step() / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('pointermove', (ev, r) => { tip.textContent = `${r.spieltag}. Spieltag: ${B.nf2.format(r.logloss)}, Saison bis dahin ${B.nf2.format(r.logloss_saison)}`; B.placeTip(tip, el, ev); })
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
   // Bilanz: letzte Tipps
   dash.draw('tabelle-letzte', (el) => {
     const B = window.bt;
     const d = dash.data('protokoll');
     el.replaceChildren();
-    if (d.status === 'error') { B.errorRow(el, 6, 'Das Protokoll konnte nicht geladen werden.'); return; }
+    if (d.status === 'error') { B.errorRow(el, 7, 'Das Protokoll konnte nicht geladen werden.'); return; }
     if (d.status !== 'ok') return;
     const f = (window.btUi || {}).filter || 'alle';
     const keep = (r) => f === 'richtig' ? Number(r.tendenz_richtig) === 1 : f === 'falsch' ? Number(r.tendenz_richtig) !== 1 : f === 'exakt' ? Number(r.tipp_exakt) === 1 : f === 'live' ? r.art === 'live' : true;
     const rows = d.data.filter((r) => Number(r.ausgewertet) === 1 && keep(r)).sort((a, b) => String(b.anpfiff).localeCompare(String(a.anpfiff))).slice(0, 24);
-    if (!rows.length) { B.errorRow(el, 6, 'Keine Tipps für diesen Filter.'); return; }
+    if (!rows.length) { B.errorRow(el, 7, 'Keine Tipps für diesen Filter.'); return; }
     for (const r of rows) {
       const tr = B.el('tr');
       tr.dataset.key = String(r.match_id);
       const ok = Number(r.tendenz_richtig) === 1, exakt = Number(r.tipp_exakt) === 1;
+      const [th, tg] = String(r.ergebnis).split(':').map(Number);
+      const pw = Number(th > tg ? r.p_heim : th < tg ? r.p_gast : r.p_remis);
+      const ll = pw > 0 ? -Math.log(pw / 100) : null;
       const art = B.el('td', 'l'); art.append(B.el('span', 'bt-tag' + (r.art === 'live' ? ' live' : ''), r.art === 'live' ? 'live' : 'Rückblick'));
       tr.append(B.el('td', null, String(r.spieltag)), B.el('td', 'l team', r.spiel), B.el('td', null, r.tipp), B.el('td', null, r.ergebnis),
-        B.res(ok, exakt), art);
+        B.res(ok, exakt), B.el('td', null, ll == null ? '–' : B.nf2.format(ll)), art);
       el.append(tr);
     }
   });
