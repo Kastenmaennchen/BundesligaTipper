@@ -129,6 +129,23 @@ Zufalls. Tipp-Punkte +0,014 ± 0,018. Die Quoten bleiben drin; über den Anteil 
 Tipp-Regel für andere Punkteschemata (`punkteschema_test.py`): Bei 4/3/2 und 3/2/1 bringt ein eigens abgestimmter Tipp nichts
 (−0,003 bis −0,006 ± 0,012 bis 0,019 Punkte je Spiel); bei Schemata, die fast nur exakte Treffer belohnen, +0,02 bis +0,03 ± 0,02.
 
+**Elo-Modell (23. Dezember 2026, `elo_modell.py`, `elo_test.py`), nicht übernommen.** Eigene Elo-Werte aus allen Spielen der
+1. und 2. Bundesliga seit 2010/11 (Ergebnis-CSVs `D1_*`, `D2_*` von football-data.co.uk nach `daten/elo/`), daraus erwartete Tore per
+Poisson-Regression. Unterschied zum heutigen Stand (Modell 50 % + Markt 50 %), Prüfung 2025/26 bis 14. Spieltag 2026/27 (432 Spiele):
+
+| Variante | Log-Loss | Tendenz | exakt | Punkte je Spiel |
+|---|---|---|---|---|
+| heute: Modell 50, Markt 50 | 0,9555 | 57,4 % | 10,4 % | 1,488 |
+| Modell allein | +0,0055 ± 0,0042 | 56,5 % | 11,1 % | −0,01 ± 0,03 |
+| Elo allein | +0,0148 ± 0,0071 | 53,7 % | 10,6 % | −0,08 ± 0,04 |
+| Elo 50, Modell 50 | +0,0072 ± 0,0049 | 55,6 % | 9,5 % | −0,07 ± 0,03 |
+| Elo 50, Markt 50 | +0,0050 ± 0,0046 | 54,9 % | 8,1 % | −0,09 ± 0,03 |
+| Elo 25, Modell 25, Markt 50 | +0,0013 ± 0,0023 | 56,2 % | 8,6 % | −0,06 ± 0,02 |
+| Elo 10, Modell 40, Markt 50 (beste nach Auswahl bei 50 % Markt) | +0,0002 ± 0,0009 | 56,7 % | 10,0 % | −0,02 ± 0,01 |
+
+Die erwartete Tordifferenz des Elo-Modells korreliert mit 0,93 mit dem jetzigen Modell und mit 0,94 mit dem Markt; es bringt also kaum
+eigene Information.
+
 ## Dateien
 
 - `bundesliga_tipp.py`: das Programm
