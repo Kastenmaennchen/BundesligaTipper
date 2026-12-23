@@ -405,7 +405,7 @@
             <tbody data-draw="meister"></tbody>
           </table>
         </div>
-        <p class="bt-note">Das Modell spielt jedes restliche Spiel mit seinen erwarteten Toren aus, 10.000-mal, und zählt, wo jedes Team am Ende steht. Die Teamstärke lernt es dafür nur aus Toren, nicht aus xG, weil die Tabelle mit Toren entschieden wird; das machte die Platzverteilung im Test in allen vier Saisons realistischer. Je Durchlauf wird die Stärke leicht gestreut, weil auch sie nur geschätzt ist. Im Rückblick auf die Saisons 2022/23 bis 2025/26 lagen die Chancen deutlich näher am Ausgang als eine Hochrechnung der Tabelle; einen Überraschungsmeister wie Leverkusen 2023/24 sah das Modell bis zur Winterpause aber nur bei 10 bis 25 %.</p>
+        <p class="bt-note">Gezeigt sind die zwölf Teams mit den besten Chancen. Das Modell spielt jedes restliche Spiel mit seinen erwarteten Toren aus, 10.000-mal, und zählt, wo jedes Team am Ende steht. Die Teamstärke lernt es dafür nur aus Toren, nicht aus xG, weil die Tabelle mit Toren entschieden wird; das machte die Platzverteilung im Test in allen vier Saisons realistischer. Je Durchlauf wird die Stärke leicht gestreut, weil auch sie nur geschätzt ist. Im Rückblick auf die Saisons 2022/23 bis 2025/26 lagen die Chancen deutlich näher am Ausgang als eine Hochrechnung der Tabelle; einen Überraschungsmeister wie Leverkusen 2023/24 sah das Modell bis zur Winterpause aber nur bei 10 bis 25 %.</p>
       </div>
       <div class="bt-card" id="abstieg">
         <div class="bt-card-h"><h2>Abstieg</h2><span class="bt-hint">aus denselben simulierten Restsaisons</span></div>
@@ -991,7 +991,7 @@
     if (d.status === 'error') { B.errorRow(el, 7, 'Die Meisterchancen konnten nicht geladen werden.'); return; }
     if (d.status !== 'ok') return;
     if (!d.data.some((r) => r.meister_pct != null)) { B.errorRow(el, 7, 'Die Meisterchancen werden im nächsten nächtlichen Lauf berechnet.'); return; }
-    const rows = [...d.data].sort((a, b) => (b.meister_pct - a.meister_pct) || (b.erw_punkte - a.erw_punkte));
+    const rows = [...d.data].sort((a, b) => (b.meister_pct - a.meister_pct) || (b.erw_punkte - a.erw_punkte)).slice(0, 12);
     rows.forEach((r, i) => {
       const tr = B.el('tr');
       tr.dataset.key = r.team;
